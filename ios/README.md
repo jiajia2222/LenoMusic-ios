@@ -21,3 +21,6 @@ Local build on an Xcode 27 Mac: check out the pinned upstream commit in a separa
 The independent miniaudio adapter implements the engine, streamed Sound, decoder and FFT spectrum interfaces used by the original player. CI compiles an iOS arm64 static archive using miniaudio 0.11.22 (commit 350784a9467a79d0fa65802132668e5afbcf3777) and runs an offline macOS test using a generated WAV file. Generator/filter APIs, Vorbis, app integration, playback session lifecycle and device verification remain unfinished. The archive is not an IPA.
 
 2026-12-26: CI run 51955577000 confirmed Xcode 27.1 but failed compiling miniaudio's iOS AVFoundation imports as C. Compile the iPhoneOS adapter as Objective-C; host test remains C. Rebuild required; no IPA or device verification yet.
+
+## SDL native dependencies
+A new CI target builds pinned SDL 3.2.28 and SDL_ttf 3.2.2 with their vendored font/shaping dependencies, and links an unsigned iPhoneOS smoke-test application. It checks ARM64 and minimum iOS 26 in the final Mach-O, then exports the static libraries and symbol inventory. It is not the original Leno UI. The LenoSDL3 CPU helper (sdl3_native), static FFI registration, app lifecycle and touch layout still need integration. The ARM64 FFI assembly epilogue now restores x19–x24 in reverse push order from the correct stack address; CI must verify it.

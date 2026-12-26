@@ -82,3 +82,37 @@ jobs:
             ios-build/audio/libLenoAudio.a
             ios-build/audio/LICENSE-miniaudio
           if-no-files-found: error
+
+  sdl-native:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout pinned SDL 3.2.28
+        uses: actions/checkout@v4
+        with:
+          repository: libsdl-org/SDL
+          ref: 7f3ae3d57459e59943a4ecfefc8f6277ec6bf540
+          path: .sdl
+          persist-credentials: false
+      - name: Checkout pinned SDL_ttf 3.2.2 and vendored dependencies
+        uses: actions/checkout@v4
+        with:
+          repository: libsdl-org/SDL_ttf
+          ref: a1ce3670aec736ecbf0936c43f2f0cc53aa61e5b
+          path: .sdl-ttf
+          submodules: recursive
+          persist-credentials: false
+      - name: Compile and link native iPhoneOS SDL and TTF
+        run: bash ios/sdl/build.sh .sdl .sdl-ttf
+      - name: Upload native SDL libraries and symbol inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: LenoSDL-native-arm64-ios26
+          path: |
+            ios-build/sdl/libSDL3.a
+            ios-build/sdl/libSDL3_ttf.a
+            ios-build/sdl/*-symbols.txt
+            ios-build/sdl/macho.txt
+            ios-build/sdl/licenses/
+          if-no-files-found: error
