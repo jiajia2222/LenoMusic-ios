@@ -16,3 +16,6 @@ This is an independent port of [LenoMusic](https://github.com/cheng8214/LenoMusi
 5. Package the original musicdl_gui bytecode with all native dependencies; test search, playback, downloads, permissions and background playback on device before naming an artifact LenoMusic.ipa.
 
 Local build on an Xcode 27 Mac: check out the pinned upstream commit in a separate directory, then `bash ios/build-probe.sh /path/to/LenoLang`. No certificates or secrets are required to produce the unsigned probe archive.
+
+## Native audio port
+The independent miniaudio adapter implements the engine, streamed Sound, decoder and FFT spectrum interfaces used by the original player. CI compiles an iOS arm64 static archive using miniaudio 0.11.22 (commit 350784a9467a79d0fa65802132668e5afbcf3777) and runs an offline macOS test using a generated WAV file. Generator/filter APIs, Vorbis, app integration, playback session lifecycle and device verification remain unfinished. The archive is not an IPA.

@@ -59,3 +59,26 @@ jobs:
           name: LenoMusic-bytecode-not-an-ipa
           path: musicdl_gui.lenb
           if-no-files-found: error
+
+  audio-native:
+    runs-on: xcode-27
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout pinned miniaudio
+        uses: actions/checkout@v4
+        with:
+          repository: mackron/miniaudio
+          ref: 350784a9467a79d0fa65802132668e5afbcf3777
+          path: .miniaudio
+          persist-credentials: false
+      - name: Compile iOS audio library and test decoding
+        run: bash ios/audio/build.sh .miniaudio
+      - name: Upload native audio library (not an IPA)
+        uses: actions/upload-artifact@v4
+        with:
+          name: LenoAudio-arm64-ios26
+          path: |
+            ios-build/audio/libLenoAudio.a
+            ios-build/audio/LICENSE-miniaudio
+          if-no-files-found: error
