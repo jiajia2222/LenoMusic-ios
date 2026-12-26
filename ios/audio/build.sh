@@ -9,14 +9,14 @@ xcodebuild -version | tee "$OUT/xcode-version.txt"
 grep -Eq '^Xcode 27(\.|$)' "$OUT/xcode-version.txt"
 SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
 xcrun --sdk iphoneos clang -target arm64-apple-ios26.0 -isysroot "$SDK" \
-  -std=c11 -O2 -fvisibility=hidden -I"$MINIAUDIO" \
+  -x objective-c -std=c11 -O2 -fvisibility=hidden -I"$MINIAUDIO" \
   -c "$ROOT/ios/audio/miniaudio-adapter.c" -o "$OUT/miniaudio-adapter.o"
 xcrun --sdk iphoneos libtool -static -o "$OUT/libLenoAudio.a" "$OUT/miniaudio-adapter.o"
 xcrun lipo -verify_arch arm64 "$OUT/libLenoAudio.a"
 # Verify engine, decoder and FFT with generated audio on the ARM64 CI host.
 xcrun --sdk macosx clang -arch arm64 -std=c11 -O2 -DLENO_AUDIO_OFFLINE_TEST \
   -I"$MINIAUDIO" "$ROOT/ios/audio/miniaudio-adapter.c" "$ROOT/ios/audio/test-audio.c" \
-  -framework CoreAudio -framework AudioToolbox -framework CoreFoundation -lm \
+  -framework CoreAudio -framework AudioToolbox -framework CoreFoundation -framework Foundation -lm \
   -o "$OUT/test-audio"
 python3 - "$OUT/tone.wav" <<'PY'
 import math, struct, sys, wave

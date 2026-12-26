@@ -19,3 +19,5 @@ Local build on an Xcode 27 Mac: check out the pinned upstream commit in a separa
 
 ## Native audio port
 The independent miniaudio adapter implements the engine, streamed Sound, decoder and FFT spectrum interfaces used by the original player. CI compiles an iOS arm64 static archive using miniaudio 0.11.22 (commit 350784a9467a79d0fa65802132668e5afbcf3777) and runs an offline macOS test using a generated WAV file. Generator/filter APIs, Vorbis, app integration, playback session lifecycle and device verification remain unfinished. The archive is not an IPA.
+
+2026-12-26: CI run 51955577000 confirmed Xcode 27.1 but failed compiling miniaudio's iOS AVFoundation imports as C. Compile the iPhoneOS adapter as Objective-C; host test remains C. Rebuild required; no IPA or device verification yet.
