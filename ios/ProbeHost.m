@@ -70,7 +70,7 @@ extern char **g_argv;
         dup2(savedOut, STDOUT_FILENO); dup2(savedErr, STDERR_FILENO);
         close(savedOut); close(savedErr); fclose(f);
         NSString *output = [NSString stringWithContentsOfFile:log encoding:NSUTF8StringEncoding error:nil] ?: @"";
-        BOOL passed = result == 0 && [output containsString:@"LENO_IOS_PROBE=42"];
+        BOOL passed = result == 0 && [output containsString:@"LENO_IOS_PROBE=42"] && [output containsString:@"LENO_IOS_FFI=PASS"];
         NSLog(@"LENO_IOS_PROBE_RESULT=%@", passed ? @"PASS" : @"FAIL");
         dispatch_async(dispatch_get_main_queue(), ^{
             label.text = [NSString stringWithFormat:@"Leno VM · iOS runtime probe\n%@ (exit %d)\n\n%@\n\nNot LenoMusic — runtime validation only.", passed ? @"PASS" : @"FAIL", result, output];

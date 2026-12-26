@@ -19,31 +19,13 @@ test -s "$OUT/Probe.lenb"
 cp "$OUT/Probe.lenb" "$APP/Probe.lenb"
 "$RUNTIME/build/leno" "$OUT/Probe.leno" | tee "$OUT/host-probe.log"
 grep -q 'LENO_IOS_PROBE=42' "$OUT/host-probe.log"
-# Patch the temporary checkout only. iOS is not desktop macOS; never request RWX pages.
-python3 - "$RUNTIME" <<'PY'
-from pathlib import Path
-import sys
-root = Path(sys.argv[1])
-p = root / "src/module/sys/sys.c"
-s = p.read_text()
-assert "#if TARGET_OS_MAC" in s
-p.write_text(s.replace("#if TARGET_OS_MAC", "#if TARGET_OS_OSX"))
-p = root / "src/module/ffi/ffi.c"
-s = p.read_text()
-old = """    void* ptr = mmap(NULL, size, PROT_EXEC | PROT_READ | PROT_WRITE,
-                     MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-    return (ptr == MAP_FAILED) ? NULL : ptr;"""
-assert old in s
-p.write_text(s.replace(old, """#if defined(__APPLE__)
-    #include <TargetConditionals.h>
-    #if TARGET_OS_IOS
-    (void)size;
-    return NULL; /* callbacks require a future static trampoline implementation */
-    #endif
-#endif
-""" + old))
-PY
-FLAGS=(-target arm64-apple-ios26.0 -isysroot "$SDK" -O2 -DLENO_VM_ONLY -I"$RUNTIME/src" -I"$RUNTIME/src/include")
+grep -q 'LENO_IOS_FFI=PASS' "$OUT/host-probe.log"
+# Patch pinned source and generate AOT callbacks.
+python3 "$ROOT/ios/prepare-runtime.py" "$RUNTIME" "$OUT"
+# Verify register/return ABI on the ARM64 CI host, before linking device code.
+xcrun --sdk macosx clang -arch arm64 "$ROOT/ios/test-callbacks.c" "$OUT/leno_ios_callbacks.S" -o "$OUT/test-callbacks"
+"$OUT/test-callbacks"
+FLAGS=(-target arm64-apple-ios26.0 -isysroot "$SDK" -O2 -DLENO_VM_ONLY -I"$RUNTIME/src" -I"$RUNTIME/src/include" -I"$OUT")
 OBJECTS=()
 cd "$RUNTIME"
 while IFS= read -r src; do
@@ -56,6 +38,8 @@ while IFS= read -r src; do
   xcrun --sdk iphoneos clang "${FLAGS[@]}" "${EXTRA[@]}" -std=c99 -c "$src" -o "$obj"
   OBJECTS+=("$obj")
 done < <(cat sources_core.txt sources_vm.txt | tr -d '\r' | tr '\\' '/'; printf '\n%s\n' src/module/ffi/leno_ffi_arm64.c)
+xcrun --sdk iphoneos clang -target arm64-apple-ios26.0 -isysroot "$SDK" -c "$OUT/leno_ios_callbacks.S" -o "$OUT/objects/leno_ios_callbacks.o"
+OBJECTS+=("$OUT/objects/leno_ios_callbacks.o")
 xcrun --sdk iphoneos clang "${FLAGS[@]}" -fobjc-arc "$ROOT/ios/ProbeHost.m" "${OBJECTS[@]}" -framework UIKit -framework Foundation -liconv -lm -o "$APP/LenoRuntimeProbe"
 cp "$ROOT/ios/Info.plist" "$APP/Info.plist"
 cp "$RUNTIME/LICENSE" "$APP/LICENSE-LenoLang"
