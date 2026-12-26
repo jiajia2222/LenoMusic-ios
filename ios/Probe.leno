@@ -1,0 +1,3 @@
+// Genuine Leno VM smoke test, not the music application.
+var result = 6 * 7
+print("LENO_IOS_PROBE=" + _str(result))

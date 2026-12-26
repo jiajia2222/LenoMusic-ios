@@ -1,0 +1,61 @@
+name: iOS 26 / Xcode 27 runtime port
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime-probe:
+    runs-on: xcode-27
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout pinned LenoLang
+        uses: actions/checkout@v4
+        with:
+          repository: cheng8214/LenoLang
+          ref: 3511e1ebf06720da6c5ef14d1ec2bf13d7d4ecb8
+          path: .runtime
+          persist-credentials: false
+      - name: Build actual Leno VM for iPhoneOS
+        run: bash ios/build-probe.sh .runtime
+      - name: Upload unsigned runtime probe (not LenoMusic)
+        uses: actions/upload-artifact@v4
+        with:
+          name: LenoRuntimeProbe-unsigned
+          path: ios-build/LenoRuntimeProbe-unsigned.ipa
+          if-no-files-found: error
+      - name: Upload diagnostic logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build-diagnostics
+          path: |
+            ios-build/*.txt
+            ios-build/*.log
+          if-no-files-found: ignore
+  music-bytecode:
+    runs-on: xcode-27
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: cheng8214/LenoLang
+          ref: 3511e1ebf06720da6c5ef14d1ec2bf13d7d4ecb8
+          path: .runtime
+          persist-credentials: false
+      - name: Build compiler and original music application bytecode
+        run: |
+          (cd .runtime && bash build.sh)
+          .runtime/build/leno -c musicdl_gui.leno
+          test -s musicdl_gui.lenb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LenoMusic-bytecode-not-an-ipa
+          path: musicdl_gui.lenb
+          if-no-files-found: error
