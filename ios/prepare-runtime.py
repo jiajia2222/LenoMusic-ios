@@ -184,3 +184,45 @@ table += [f"    leno_ios_callback_{i}," for i in range(n)]
 table += ["};"]
 (out / "leno_ios_callbacks.S").write_text("\n".join(asm) + "\n")
 (out / "leno_ios_callback_table.inc").write_text("\n".join(table) + "\n")
+
+# Apple ARM64 stack arguments have their natural sizes and alignment, unlike
+# generic AAPCS64's eight-byte slots. Keep the existing assembly copier, but
+# pack byte offsets into its zero-initialized uint64_t buffer.
+p = root / "src/module/ffi/leno_ffi_arm64.c"
+s = p.read_text()
+s = replace_one(s, "static FFIValue call_generic(void* func,",
+"""static void darwin_push_stack(uint64_t* stack, size_t* used, FFIType type, uint64_t bits) {
+    size_t n = 8;
+    switch (type) {
+        case FFI_TYPE_BOOL: case FFI_TYPE_UINT8: case FFI_TYPE_INT8: n = 1; break;
+        case FFI_TYPE_UINT16: case FFI_TYPE_INT16: n = 2; break;
+        case FFI_TYPE_UINT32: case FFI_TYPE_INT32: case FFI_TYPE_FLOAT: n = 4; break;
+        default: break;
+    }
+    *used = (*used + n - 1) & ~(n - 1);
+    memcpy((unsigned char*)stack + *used, &bits, n);
+    *used += n;
+}
+
+static FFIValue call_generic(void* func,""")
+s = replace_one(s, "int ngp = 0, nfp = 0, nstk = 0;", "int ngp = 0, nfp = 0;\n    size_t stack_bytes = 0;")
+s = replace_one(s, "else stk[nstk++] = bits;", "else darwin_push_stack(stk, &stack_bytes, t, bits);")
+s = replace_one(s, "else stk[nstk++] = v;", "else darwin_push_stack(stk, &stack_bytes, t, v);")
+s = replace_one(s, "f.nstk = (int64_t)nstk;", "f.nstk = (int64_t)((stack_bytes + 7) / 8);")
+a = s.index("    int dcount = 0, icount = 0;", s.index("FFIValue ffi_call_aapcs("))
+b = s.index("\n}\n", a)
+s = s[:a] + "    return call_generic(func, sig, args, total);" + s[b:]
+p.write_text(s)
+
+# LenoWeb currently uses ffi.call_int for curl's variadic functions. Those
+# calls must put unnamed arguments on the Darwin stack, not in x2. Dispatch
+# only the two explicitly known APIs through a C variadic prototype.
+p = root / "src/module/ffi/ffi.c"
+s = p.read_text()
+s = replace_one(s, "static Value ffi_call_impl(int argc,",
+    '#include "ios_curl_varargs.h"\n\nstatic Value ffi_call_impl(int argc,')
+s = replace_one(s, "FFIValue result = ffi_call(func, &sig, ffi_args);",
+    """FFIValue result = {0};
+    if (!leno_ios_curl_varargs(func_name, func, &sig, ffi_args, &result))
+        result = ffi_call(func, &sig, ffi_args);""")
+p.write_text(s)

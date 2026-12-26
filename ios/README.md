@@ -10,7 +10,7 @@ This is an independent port of [LenoMusic](https://github.com/cheng8214/LenoMusi
 
 ## Remaining porting requirements
 1. Resolve iPhoneOS C compiler and ABI diagnostics; run the runtime probe on a device.
-2. Static non-JIT callbacks implemented in the experimental port; host register/return test and device qsort probe are required. Stack-passed callback arguments are rejected explicitly. Darwin ARM64 variadic calls remain to be adapted. Do not request JIT entitlements or bypass signing.
+2. Static non-JIT callbacks implemented in the experimental port; host register/return test and device qsort probe are required. Stack-passed callback arguments are rejected explicitly. Darwin stack argument packing and targeted curl_easy_setopt/getinfo variadic bridges are implemented; host ABI tests are required. Other arbitrary variadic signatures remain unsupported. Do not request JIT entitlements or bypass signing.
 3. Port SDL3 UI and required native sdl3_native, font/image, miniaudio, crypto_native and curl libraries (upstream currently ships desktop/Android binaries, not iPhoneOS). Locate licensed source for proprietary-to-module native wrappers before implementing. Embed signed frameworks or statically link them; never load downloaded executable code.
 4. Replace desktop tray/file picker/process calls and ensure Documents/Library paths are writable, app bundle resources are read-only. Adapt touch, safe areas, keyboard, audio lifecycle.
 5. Package the original musicdl_gui bytecode with all native dependencies; test search, playback, downloads, permissions and background playback on device before naming an artifact LenoMusic.ipa.

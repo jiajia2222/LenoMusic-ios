@@ -25,7 +25,9 @@ python3 "$ROOT/ios/prepare-runtime.py" "$RUNTIME" "$OUT"
 # Verify register/return ABI on the ARM64 CI host, before linking device code.
 xcrun --sdk macosx clang -arch arm64 "$ROOT/ios/test-callbacks.c" "$OUT/leno_ios_callbacks.S" -o "$OUT/test-callbacks"
 "$OUT/test-callbacks"
-FLAGS=(-target arm64-apple-ios26.0 -isysroot "$SDK" -O2 -DLENO_VM_ONLY -I"$RUNTIME/src" -I"$RUNTIME/src/include" -I"$OUT")
+xcrun --sdk macosx clang -arch arm64 -I"$ROOT/ios" -I"$RUNTIME/src/module/ffi" "$ROOT/ios/test-darwin-abi.c" "$RUNTIME/src/module/ffi/leno_ffi_arm64.c" -o "$OUT/test-darwin-abi"
+"$OUT/test-darwin-abi"
+FLAGS=(-target arm64-apple-ios26.0 -isysroot "$SDK" -O2 -DLENO_VM_ONLY -I"$RUNTIME/src" -I"$RUNTIME/src/include" -I"$OUT" -I"$ROOT/ios")
 OBJECTS=()
 cd "$RUNTIME"
 while IFS= read -r src; do
