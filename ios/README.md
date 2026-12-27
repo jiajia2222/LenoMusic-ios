@@ -24,3 +24,5 @@ The independent miniaudio adapter implements the engine, streamed Sound, decoder
 
 ## SDL native dependencies
 A new CI target builds pinned SDL 3.2.28 and SDL_ttf 3.2.2 with their vendored font/shaping dependencies, and links an unsigned iPhoneOS smoke-test application. It checks ARM64 and minimum iOS 26 in the final Mach-O, then exports the static libraries and symbol inventory. It is not the original Leno UI. The LenoSDL3 CPU helper (sdl3_native), static FFI registration, app lifecycle and touch layout still need integration. The ARM64 FFI assembly epilogue now restores x19–x24 in reverse push order from the correct stack address; CI must verify it.
+
+2026-12-27: run 51963779165, job 160904942005, compiled the host compiler and Probe.lenb but failed in the unpatched host interpreter at Probe.leno:23 (executable memory allocation denied). The host arithmetic check is now separate; the full device probe retains qsort and the static callback/ABI tests remain mandatory. Other jobs were cancelled. No successful device probe, complete IPA, signing or device validation is claimed.
