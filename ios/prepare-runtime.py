@@ -191,14 +191,14 @@ table += ["};"]
 p = root / "src/module/ffi/leno_ffi_arm64.c"
 s = p.read_text()
 # Recover the three saved register pairs below x29, in reverse push order.
-s = replace_one(s, '"    mov sp, x29\n"', '"    sub sp, x29, #48\n"')
+s = replace_one(s, '"    mov sp, x29\\n"', '"    sub sp, x29, #48\\n"')
 s = replace_one(s,
-    '"    ldp x19, x20, [sp], #16\n"\n'
-    '    "    ldp x21, x22, [sp], #16\n"\n'
-    '    "    ldp x23, x24, [sp], #16\n"',
-    '"    ldp x23, x24, [sp], #16\n"\n'
-    '    "    ldp x21, x22, [sp], #16\n"\n'
-    '    "    ldp x19, x20, [sp], #16\n"')
+    '"    ldp x19, x20, [sp], #16\\n"\n'
+    '    "    ldp x21, x22, [sp], #16\\n"\n'
+    '    "    ldp x23, x24, [sp], #16\\n"',
+    '"    ldp x23, x24, [sp], #16\\n"\n'
+    '    "    ldp x21, x22, [sp], #16\\n"\n'
+    '    "    ldp x19, x20, [sp], #16\\n"')
 s = replace_one(s, "static FFIValue call_generic(void* func,",
 """static void darwin_push_stack(uint64_t* stack, size_t* used, FFIType type, uint64_t bits) {
     size_t n = 8;
