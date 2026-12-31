@@ -40,7 +40,7 @@ while IFS= read -r src; do
   if [[ "$src" == src/vm_main.c ]]; then EXTRA+=(-Dmain=leno_cli_main); fi
   if [[ "$src" == src/module/sys/sys.c ]]; then EXTRA+=(-include "$ROOT/ios/ios_compat.h"); fi
   echo "Compiling $src"
-  xcrun --sdk iphoneos clang "${FLAGS[@]}" "${EXTRA[@]}" -std=c99 -c "$src" -o "$obj"
+  xcrun --sdk iphoneos clang "${FLAGS[@]}" ${EXTRA[@]+"${EXTRA[@]}"} -std=c99 -c "$src" -o "$obj"
   OBJECTS+=("$obj")
 done < <(cat sources_core.txt sources_vm.txt | tr -d '\r' | tr '\\' '/'; printf '\n%s\n' src/module/ffi/leno_ffi_arm64.c)
 xcrun --sdk iphoneos clang -target arm64-apple-ios26.0 -isysroot "$SDK" -c "$OUT/leno_ios_callbacks.S" -o "$OUT/objects/leno_ios_callbacks.o"
