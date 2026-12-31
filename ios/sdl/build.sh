@@ -15,11 +15,16 @@ cmake -S "$ROOT/ios/sdl" -B "$OUT/build" -G Xcode \
   -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
   -DSDL_SOURCE="$SDL" -DTTF_SOURCE="$TTF"
 cmake --build "$OUT/build" --config Release --target LenoSDLLinkProbe --parallel 4
-SDL_LIB="$(sed -n '1p' "$OUT/build/paths-Release.txt")"
-TTF_LIB="$(sed -n '2p' "$OUT/build/paths-Release.txt")"
-PROBE="$(sed -n '3p' "$OUT/build/paths-Release.txt")"
+SDL_LIB="$(find "$OUT/build" -type f -name libSDL3.a -print -quit)"
+TTF_LIB="$(find "$OUT/build" -type f \( -name libSDL3_ttf.a -o -name libSDL3_ttf-static.a \) -print -quit)"
+PROBE="$(find "$OUT/build" -type f -path '*/LenoSDLLinkProbe.app/LenoSDLLinkProbe' -print -quit)"
 for f in "$SDL_LIB" "$TTF_LIB" "$PROBE"; do
-    test -s "$f"
+    echo "Checking $f"
+    if [[ ! -s "$f" ]]; then
+        echo "Missing or empty generated target: $f" >&2
+        find "$OUT/build" -type f \( -name "*.a" -o -name LenoSDLLinkProbe \) -print >&2
+        exit 1
+    fi
     xcrun lipo -verify_arch arm64 "$f"
 done
 xcrun vtool -show-build "$PROBE" | tee "$OUT/macho.txt"

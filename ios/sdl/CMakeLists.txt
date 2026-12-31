@@ -25,5 +25,6 @@ set_target_properties(LenoSDLLinkProbe PROPERTIES
     XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER "dev.jiajia2222.leno.sdllinkprobe"
     XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2"
     XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED "NO")
+set_target_properties(SDL3-static SDL3_ttf-static PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/verified-libs")
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/paths-$<CONFIG>.txt"
     CONTENT "$<TARGET_FILE:SDL3-static>\n$<TARGET_FILE:SDL3_ttf-static>\n$<TARGET_FILE:LenoSDLLinkProbe>\n")
