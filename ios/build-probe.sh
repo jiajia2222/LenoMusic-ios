@@ -38,7 +38,7 @@ while IFS= read -r src; do
   obj="$OUT/objects/${src//\//_}.o"
   EXTRA=()
   if [[ "$src" == src/vm_main.c ]]; then EXTRA+=(-Dmain=leno_cli_main); fi
-  if [[ "$src" == src/module/sys/sys.c ]]; then EXTRA+=(-include "$ROOT/ios/ios_compat.h"); fi
+  if [[ "$src" == src/module/sys/sys.c || "$src" == src/error.c ]]; then EXTRA+=(-include "$ROOT/ios/ios_compat.h"); fi
   echo "Compiling $src"
   xcrun --sdk iphoneos clang "${FLAGS[@]}" ${EXTRA[@]+"${EXTRA[@]}"} -std=c99 -c "$src" -o "$obj"
   OBJECTS+=("$obj")
